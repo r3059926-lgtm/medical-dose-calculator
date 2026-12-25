@@ -7,7 +7,7 @@ from google import genai
 # 1. Page Configuration
 st.set_page_config(page_title="MediCheck AI Pro", page_icon="💊", layout="wide")
 
-# 2. Modern Dark Cyber-Health CSS & Animations (High-Contrast Text Fixed)
+# 2. Modern Dark Cyber-Health CSS & Animations (All White Boxes Fixed)
 st.markdown("""
 <style>
     /* Main App Dark Navy Gradient Background */
@@ -46,12 +46,17 @@ st.markdown("""
     }
 
     /* Alert Boxes (Success, Warning, Error, Info) High Contrast Fix */
-    [data-testid="stAlert"] {
-        background-color: rgba(13, 27, 48, 0.92) !important;
+    [data-testid="stAlert"], div[role="alert"] {
+        background-color: #0d1d36 !important;
         border-radius: 12px !important;
-        border: 1px solid rgba(0, 245, 212, 0.4) !important;
+        border: 1px solid rgba(0, 245, 212, 0.45) !important;
+        color: #f8fafc !important;
     }
-    [data-testid="stAlert"] p, [data-testid="stAlert"] div {
+    [data-testid="stAlert"] p, 
+    [data-testid="stAlert"] div, 
+    [data-testid="stAlert"] span,
+    div[role="alert"] p,
+    div[role="alert"] div {
         color: #f8fafc !important;
     }
 
@@ -117,6 +122,19 @@ st.markdown("""
     .stTextInput input:focus {
         border-color: #00f5d4 !important;
         box-shadow: 0 0 12px rgba(0, 245, 212, 0.45) !important;
+    }
+
+    /* Chat Input White Box Fix */
+    [data-testid="stChatInput"],
+    [data-testid="stChatInput"] > div,
+    [data-testid="stChatInput"] textarea {
+        background-color: #0b162c !important;
+        color: #ffffff !important;
+        border-color: rgba(0, 245, 212, 0.45) !important;
+    }
+    [data-testid="stChatInput"] textarea::placeholder {
+        color: #94a3b8 !important;
+        opacity: 1 !important;
     }
 
     /* Glowing Neon Buttons */
@@ -190,11 +208,14 @@ st.markdown("""
         font-weight: 600 !important;
     }
 
-    /* Chat Input & Messages Dark Theme Fix */
+    /* Chat Messages Dark Theme Fix */
     [data-testid="stChatMessage"] {
         background-color: rgba(15, 31, 56, 0.75) !important;
         border: 1px solid rgba(0, 187, 249, 0.2) !important;
         border-radius: 12px !important;
+    }
+    [data-testid="stChatMessage"] p {
+        color: #f1f5f9 !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -234,7 +255,7 @@ left_col, right_col = st.columns([1.3, 1])
 
 def ask_gemini(key, prompt_text):
     client = genai.Client(api_key=key.strip())
-    for model_name in ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3-flash-preview"]:
+    for model_name in ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]:
         try:
             res = client.models.generate_content(model=model_name, contents=prompt_text)
             return res.text
@@ -245,7 +266,7 @@ def ask_gemini(key, prompt_text):
 
 @st.cache_data(show_spinner=False)
 def get_drug_info(drug_name):
-    url = "https://" + "api.fda.gov/drug/label.json"
+    url = "https://fda.gov"
     params = {"search": drug_name.strip(), "limit": 1}
     try:
         response = requests.get(url, params=params, timeout=10)
@@ -387,4 +408,3 @@ with right_col:
         st.session_state.messages.append({"role": "assistant", "content": reply})
         with chat_box.chat_message("assistant"):
             st.write(reply)
-
