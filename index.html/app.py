@@ -230,7 +230,7 @@ with st.sidebar:
     st.header("⚙️ Cyber-Health Control")
     if default_key:
         api_key = default_key
-        st.success("✅ AI Engine Online (Auto-Loaded)")
+        st.markdown('<div style="background:#064e3b; color:#6ee7b7; padding:10px 12px; border-radius:8px; border:1px solid #10b981; font-weight:600; margin-bottom:10px;">✅ AI Engine Online (Auto-Loaded)</div>', unsafe_allow_html=True)
     else:
         api_key = st.text_input("Apni Gemini API Key daalein:", type="password", placeholder="Paste API Key here...")
         st.info("💡 Key paste karke Enter dabayein.")
@@ -255,7 +255,7 @@ left_col, right_col = st.columns([1.3, 1])
 
 def ask_gemini(key, prompt_text):
     client = genai.Client(api_key=key.strip())
-    for model_name in ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"]:
+    for model_name in ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3-flash-preview"]:
         try:
             res = client.models.generate_content(model=model_name, contents=prompt_text)
             return res.text
